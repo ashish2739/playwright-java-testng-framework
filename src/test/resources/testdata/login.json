@@ -1,0 +1,8 @@
+[
+  { "description": "Valid standard user logs in", "username": "standard_user", "password": "secret_sauce", "expectedSuccess": true, "expectedError": "" }
+  // ,
+  // { "description": "Locked out user is blocked", "username": "locked_out_user", "password": "secret_sauce", "expectedSuccess": false, "expectedError": "locked out" },
+  // { "description": "Wrong password shows error", "username": "standard_user", "password": "wrong_password", "expectedSuccess": false, "expectedError": "do not match" },
+  // { "description": "Empty username shows error", "username": "", "password": "secret_sauce", "expectedSuccess": false, "expectedError": "Username is required" },
+  // { "description": "Empty password shows error", "username": "standard_user", "password": "", "expectedSuccess": false, "expectedError": "Password is required" }
+]

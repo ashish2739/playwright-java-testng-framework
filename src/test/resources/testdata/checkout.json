@@ -1,0 +1,7 @@
+[
+  { "description": "Valid info continues to overview", "firstName": "Ashish", "lastName": "Ambi", "postalCode": "411001", "expectedSuccess": true, "expectedError": "" }
+  // ,
+  // { "description": "Missing first name shows error", "firstName": "", "lastName": "Ambi", "postalCode": "411001", "expectedSuccess": false, "expectedError": "First Name is required" },
+  // { "description": "Missing last name shows error", "firstName": "Ashish", "lastName": "", "postalCode": "411001", "expectedSuccess": false, "expectedError": "Last Name is required" },
+  // { "description": "Missing postal code shows error", "firstName": "Ashish", "lastName": "Ambi", "postalCode": "", "expectedSuccess": false, "expectedError": "Postal Code is required" }
+]

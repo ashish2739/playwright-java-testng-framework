@@ -1,0 +1,115 @@
+PLAYWRIGHT + TESTNG + MAVEN FRAMEWORK - COMMANDS TO RUN TESTS
+=============================================================
+
+Project folder: playwright-testng-framework (run commands where pom.xml is)
+
+1. RUN A SUITE (which testng xml file to run)
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| SYNTAX OF COMMAND                                                              | DESCRIPTION / USE                                              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test                                                                 | Runs the default suite (testng.xml) with the settings from     |
+|                                                                                | config.properties.                                             |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=testng.xml"                                     | Same as above, but names the suite file explicitly.            |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=normal.xml"                                     | Runs the classes listed in normal.xml one after another        |
+|                                                                                | (normal execution, no parallel).                               |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=parallel.xml"                                   | Runs the classes listed in parallel.xml at the same time       |
+|                                                                                | (parallel="classes", thread-count="3").                        |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=smoke.xml"                                      | Runs only the test methods marked groups = "smoke" (smoke.xml  |
+|                                                                                | includes the smoke group).                                     |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+
+2. HEADLESS AND BROWSER (override config.properties)
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| SYNTAX OF COMMAND                                                              | DESCRIPTION / USE                                              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test -Dheadless=true                                                 | Runs without opening browser windows (headless). Best for      |
+|                                                                                | parallel runs.                                                 |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test -Dheadless=false                                                | Runs with visible browser windows (good for watching and       |
+|                                                                                | debugging).                                                    |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test -Dbrowser=firefox                                               | Runs on Firefox. Allowed values: chromium, chrome, firefox,    |
+|                                                                                | webkit.                                                        |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dbrowser=chrome" "-Dheadless=true"                            | Runs on Google Chrome in headless mode (several -D options can |
+|                                                                                | be combined).                                                  |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+
+3. COMBINED COMMANDS (most used)
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| SYNTAX OF COMMAND                                                              | DESCRIPTION / USE                                              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=parallel.xml" -Dheadless=true                   | Runs the parallel suite in headless mode.                      |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=smoke.xml" -Dheadless=true                      | Runs only the smoke test cases (groups = "smoke") in headless  |
+|                                                                                | mode.                                                          |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-DsuiteXmlFile=normal.xml" -Dheadless=true                     | Runs the normal (non-parallel) suite in headless mode.         |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+
+4. RUN PARTICULAR TEST CASES (from any class)
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| SYNTAX OF COMMAND                                                              | DESCRIPTION / USE                                              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=ClassName#methodName"                                   | General syntax. Runs one test method of one class (use the     |
+|                                                                                | Java method name).                                             |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest#verifyCheckoutButton"                          | Runs one particular test method (verifyCheckoutButton) from    |
+|                                                                                | CartTest.                                                      |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest"                                               | Runs all test methods of one class (CartTest).                 |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest,LoginTest"                                     | Runs all test methods of several classes (separate classes     |
+|                                                                                | with a comma).                                                 |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest#verifyCheckoutButton+verifyContinueShopping"   | Runs two methods of the same class (join method names with a + |
+|                                                                                | sign).                                                         |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest#verifyCheckoutButton,MenuTest#verifyLogout"    | Runs one method from CartTest and one method from MenuTest (a  |
+|                                                                                | comma separates the classes).                                  |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=InventoryTest#verifySort*"                              | Runs every method in InventoryTest whose name starts with      |
+|                                                                                | verifySort (* is a wildcard).                                  |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test "-Dtest=CartTest#verifyCheckoutButton" -Dheadless=true          | Runs one particular test method in headless mode.              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+
+5. OTHER USEFUL COMMANDS
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| SYNTAX OF COMMAND                                                              | DESCRIPTION / USE                                              |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn test                                                                       | Runs the tests without deleting the target folder first (skips |
+|                                                                                | the clean step).                                               |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean                                                                      | Only deletes the target folder (old compiled files and         |
+|                                                                                | reports).                                                      |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test-compile                                                         | Compiles the main and test code without running any test       |
+|                                                                                | (quick check for errors).                                      |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+| mvn clean test -e                                                              | Runs the tests and prints the full error stack trace if the    |
+|                                                                                | build fails.                                                   |
++--------------------------------------------------------------------------------+----------------------------------------------------------------+
+
+NOTES
+-----
+1. Run every command from the project folder (the folder that contains pom.xml).
+2. In PowerShell, put quotes around any -D value that contains a dot, for example
+   "-DsuiteXmlFile=parallel.xml". Without quotes PowerShell splits it at the dot and Maven fails with:
+   Unknown lifecycle phase ".xml". Quotes also work in Command Prompt, so they are always safe.
+3. -Dheadless and -Dbrowser override the values in src/main/resources/config.properties. If you do not
+   pass them, the file values are used.
+4. The xml files (normal.xml, parallel.xml, smoke.xml) must exist in the project root, next to pom.xml
+   and testng.xml.
+5. For smoke.xml, each smoke test method needs groups = "smoke" in its @Test annotation, for example
+   @Test(groups = "smoke").
+6. When -Dtest is used, Maven ignores the suite xml file, so settings such as parallel="classes" do not
+   apply to that run.
+7. A data-driven test (one method with many data rows in JSON or Excel) runs once per row. You cannot
+   pick one row from the command line. To run one row, comment out the other rows in the data file.
+8. Use the Java method name after # (for example verifyCheckoutButton), not the description text
+   written in the @Test annotation.
